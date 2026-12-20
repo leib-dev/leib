@@ -3,6 +3,8 @@ on:
   push:
     branches: [apk-passerelle]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +19,7 @@ jobs:
           gradle-version: '8.5'
       - name: Compiler l'APK
         run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: passerelle-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publier l'APK dans Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create apk-${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk --title "Passerelle APK ${{ github.run_number }}" --notes "APK de la passerelle"
